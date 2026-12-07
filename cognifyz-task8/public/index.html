@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Task 8 — Middleware, Job Queue & Caching</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+</head>
+<body class="bg-light">
+
+  <nav class="navbar navbar-dark bg-dark sticky-top shadow-sm">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="#">Cognifyz OpsEngine</a>
+      <span class="badge bg-info text-dark">Level 4 • Task 8 (Final)</span>
+    </div>
+  </nav>
+
+  <header class="py-5 text-white text-center" style="background: linear-gradient(135deg, #0f766e 0%, #1d4ed8 55%, #4f46e5 100%);">
+    <div class="container">
+      <span class="badge bg-light text-primary fw-semibold mb-2 px-3 py-2">Middleware • Background Jobs • Server Cache</span>
+      <h1 class="display-6 fw-bold mb-2">Advanced Server Architecture Lab</h1>
+      <p class="lead mx-auto mb-0" style="max-width: 650px;">
+        Inspect middleware timing logs, dispatch asynchronous background jobs, and benchmark server-side caching speedups.
+      </p>
+    </div>
+  </header>
+
+  <main class="container py-5">
+    <div class="row g-4">
+
+      <!-- Left: Server-Side Caching Panel -->
+      <div class="col-lg-6">
+        <div class="card border-0 shadow-sm p-4 rounded-4 h-100">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h5 class="fw-bold mb-0">1. Server-Side Caching (15s TTL)</h5>
+            <span id="cacheBadge" class="badge bg-secondary">Not Fetched</span>
+          </div>
+          <p class="text-muted small mb-3">
+            First fetch simulates a slow 1.2s DB query (<code>MISS</code>). Repeated fetches within 15s return instantly from memory (<code>HIT</code>).
+          </p>
+
+          <div class="d-flex gap-2 mb-3">
+            <button id="fetchAnalyticsBtn" class="btn btn-primary fw-bold flex-grow-1">Fetch Analytics</button>
+            <button id="clearCacheBtn" class="btn btn-outline-danger">Invalidate Cache</button>
+          </div>
+
+          <div id="analyticsBox" class="p-3 bg-light rounded-3 border text-muted small">
+            Click <strong>Fetch Analytics</strong> to test cache miss vs. cache hit latency.
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Background Job Queue Panel -->
+      <div class="col-lg-6">
+        <div class="card border-0 shadow-sm p-4 rounded-4 h-100">
+          <h5 class="fw-bold mb-2">2. Background Task Queue</h5>
+          <p class="text-muted small mb-3">
+            Enqueues async tasks (<code>202 Accepted</code>) and processes them in the background without blocking HTTP requests.
+          </p>
+
+          <form id="jobForm" class="row g-2 mb-3">
+            <div class="col-sm-5">
+              <select id="jobType" class="form-select">
+                <option value="Analytics PDF">Analytics PDF</option>
+                <option value="CSV Export">CSV Export</option>
+                <option value="Email Digest">Email Digest</option>
+              </select>
+            </div>
+            <div class="col-sm-4">
+              <input type="text" id="jobPayload" class="form-control" value="Batch #2026" />
+            </div>
+            <div class="col-sm-3">
+              <button type="submit" class="btn btn-success fw-bold w-100">Enqueue</button>
+            </div>
+          </form>
+
+          <div id="jobsList" class="d-flex flex-column gap-2" style="max-height: 210px; overflow-y: auto;"></div>
+        </div>
+      </div>
+
+      <!-- Bottom Full Width: Request Logging Middleware Table -->
+      <div class="col-12">
+        <div class="card border-0 shadow-sm p-4 rounded-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+              <h5 class="fw-bold mb-0">3. Request Processing & Timing Middleware Logs</h5>
+              <small class="text-muted">Every API request is tagged with <code>X-Request-Id</code> and timed in milliseconds.</small>
+            </div>
+            <button id="refreshLogsBtn" class="btn btn-sm btn-outline-secondary">Refresh Logs</button>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Req ID</th>
+                  <th>Method</th>
+                  <th>Endpoint</th>
+                  <th>Status</th>
+                  <th>Cache</th>
+                  <th>Duration</th>
+                  <th>Time</th>
+                </tr>
+              </thead>
+              <tbody id="logsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

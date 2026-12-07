@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — Task 6</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+</head>
+<body class="bg-light">
+
+  <nav class="navbar navbar-dark bg-dark shadow-sm">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="/dashboard">Cognifyz SecureVault</a>
+      <div class="d-flex align-items-center gap-3">
+        <span class="text-light small">Hi, <strong><%= userName %></strong></span>
+        <form action="/auth/logout" method="POST" class="m-0">
+          <button type="submit" class="btn btn-sm btn-outline-light">Logout</button>
+        </form>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container py-5">
+    <div class="row g-4">
+      <!-- Add Note Form -->
+      <div class="col-md-5">
+        <div class="card border-0 shadow-sm p-4 rounded-4">
+          <h4 class="fw-bold mb-3">Save a Database Note</h4>
+          <div id="dashAlert" class="alert alert-danger d-none py-2"></div>
+          <form id="noteForm">
+            <div class="mb-3">
+              <label for="noteTitle" class="form-label fw-semibold">Title</label>
+              <input type="text" id="noteTitle" class="form-control" placeholder="e.g. Auth flow notes" required />
+            </div>
+            <div class="mb-3">
+              <label for="noteContent" class="form-label fw-semibold">Details</label>
+              <textarea id="noteContent" rows="3" class="form-control" placeholder="Write something to store in SQLite..." required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary w-100 fw-bold">Save to Database</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Saved Notes List -->
+      <div class="col-md-7">
+        <h4 class="fw-bold mb-3">Your Saved Database Records</h4>
+        <div id="notesContainer" class="d-flex flex-column gap-3">
+          <% if (notes.length === 0) { %>
+            <div class="p-4 bg-white rounded-4 border text-muted text-center">
+              No records saved yet. Create one on the left!
+            </div>
+          <% } else { %>
+            <% notes.forEach((note) => { %>
+              <div class="card border-0 shadow-sm p-3 rounded-3" data-id="<%= note.id %>">
+                <div class="d-flex justify-content-between align-items-start gap-2">
+                  <div>
+                    <h6 class="fw-bold mb-1"><%= note.title %></h6>
+                    <p class="text-muted mb-0"><%= note.content %></p>
+                  </div>
+                  <button class="btn btn-sm btn-outline-danger" onclick="deleteNote(<%= note.id %>)">Delete</button>
+                </div>
+              </div>
+            <% }) %>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const noteForm = document.getElementById('noteForm');
+    const dashAlert = document.getElementById('dashAlert');
+
+    noteForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      dashAlert.classList.add('d-none');
+
+      const title = document.getElementById('noteTitle').value.trim();
+      const content = document.getElementById('noteContent').value.trim();
+
+      const res = await fetch('/api/notes', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title, content })
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        dashAlert.textContent = data.error || 'Could not save note.';
+        dashAlert.classList.remove('d-none');
+        return;
+      }
+
+      window.location.reload();
+    });
+
+    async function deleteNote(id) {
+      const res = await fetch(`/api/notes/${id}`, { method: 'DELETE' });
+      if (res.ok) {
+        window.location.reload();
+      }
+    }
+  </script>
+
+</body>
+</html>
