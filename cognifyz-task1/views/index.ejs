@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Task 1 - User Form</title>
+</head>
+<body>
+  <h1>Say Hello!</h1>
+
+  <% if (errorMessage) { %>
+    <p style="color: red;"><%= errorMessage %></p>
+  <% } %>
+
+  <form action="/submit" method="POST">
+    <p>
+      <label for="username">Your Name:</label><br />
+      <input type="text" id="username" name="username" placeholder="Type your name" />
+    </p>
+
+    <p>
+      <label for="topic">What do you want to learn?</label><br />
+      <select id="topic" name="topic">
+        <option value="HTML & CSS">HTML & CSS</option>
+        <option value="JavaScript">JavaScript</option>
+        <option value="Node & Express">Node & Express</option>
+      </select>
+    </p>
+
+    <button type="submit">Send to Server</button>
+  </form>
+</body>
+</html>
